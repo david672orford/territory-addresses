@@ -1,7 +1,9 @@
-# Territory Search
+# Territory Addresses
 
-This is a very simple web app for extracting geographic excerpts from geocoded
-address data. It uses:
+This is a very simple web app for viewing and extracting geographic excerpts
+from geocoded address data.
+
+It uses:
 
 * Jinja2 for templating
 * Openstreetmap for map tiles
@@ -10,7 +12,7 @@ address data. It uses:
 
 ## db\_loader.py
 
-* Loads the excerpt polygons from territory-borders.geojson
+* Loads the excerpt border polygons from territory-borders.geojson
 * Loads addresses from the CSV files named on the command line
 * Saves everything into instance/search.db
 
