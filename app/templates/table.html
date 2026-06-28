@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Territory {{territory}}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./static/base.css">
+</head>
+<body>
+<form action="." method="GET">
+ <nav>
+  <input type="hidden" name="territory" value="{{territory}}">
+  <button type="submit" name="action" value="index">&lt; Territories</button>
+  <h1>Territory {{territory}}</h1>
+  <button type="submit" name="action" value="map">Map</button>
+  <button type="submit" name="action" value="download">Download</button>
+  <button type="submit" name="action" value="print">Print</button>
+ </nav>
+ <main>
+  <table>
+   <thead>
+    <tr>
+     <th></th>
+     {% for key in keys %}
+     <th><div class="vertical-text"><div class="vertical-text__inner">{{ key }}</div></div></th>
+     {% endfor %}
+    </tr>
+   </thead>
+   <tbody>
+   {% for row in rows %}
+    <tr>
+     <td><input type="checkbox" name="selected" value="{{row['ROWID']}}"{% if row['ROWID'] in selected %} checked{%endif%}></td>
+     {% for key in keys %}
+     <td>{{ row[key] }}</td>
+     {% endfor %}
+    </tr>
+   {% endfor %}
+   </tbody>
+  </table>
+ </main>
+</form>
+</body>
+</html>

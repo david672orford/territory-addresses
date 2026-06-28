@@ -1,0 +1,94 @@
+* {
+	box-sizing: border-box;
+	}
+HTML, BODY, H1, P, LABEL, SELECT, BUTTON, TABLE, TR, TH, TD {
+	margin: 0;
+	padding: 0;
+	}
+HTML, BODY, FORM {
+	height: 100%;
+	}
+FORM {
+	display: flex;
+	flex-direction: column;
+	}
+BODY {
+	font-family: sans-serif;
+	font-size: 12pt;
+	color: black;
+	background-color: white;
+	}
+NAV {
+	display: flex;
+	height: 2.95em;		/* 1x 1em button text + 2x .5em button padding + 2x .125em button border + 2x .3em NAV padding + .05em bottom border */
+	flex-direction: row;
+	flex-shrink: 0;
+	align-items: center;
+	padding: .3em 0 .3em .3em;
+	border-bottom: .05em solid black;
+	color: white;
+	background-color: #0034D7;
+	}
+NAV > * {
+	margin-right: .3em;
+	}
+H1 {
+	font-size: 125%;
+	flex-grow: 1;
+	}
+MAIN {
+	margin: 0.5em;
+	/*overflow: auto;*/
+	}
+LABEL {
+	display: block;
+	margin: .5em 0;
+	}
+SELECT {
+	display: block;
+	font-size: inherit;
+	margin: .3em 0;
+	padding: .5em;
+	}
+BUTTON {
+	font-size: inherit;
+	padding: .5em;
+	line-height: 1em;
+	/* This is close to the 2px set by default in Chrome. For some reason
+	   setting the border width disables border radius and hover effects. */
+	/*border-width: .125em;*/
+	}
+TABLE {
+	border-collapse: collapse;
+	}
+TH, TD {
+	border: 1px solid black;
+	padding: .2em .3em;
+	}
+TD {
+	white-space: nowrap;
+	}
+INPUT[type='checkbox'] {
+	transform: scale(1.5);
+	}
+
+/* http://dabblet.com/gist/4072362 */
+.vertical-text {
+	display: inline-block;
+	overflow: hidden;
+	width: 1.5em;
+}
+.vertical-text__inner {
+	display: inline-block;
+	white-space: nowrap;
+	line-height: 1.5;
+	transform: translate(0,100%) rotate(-90deg);
+	transform-origin: 0 0;
+}
+/* This element stretches the parent to be square
+   by using the mechanics of vertical margins  */
+.vertical-text__inner:after {
+	content: "";
+	display: block;
+	margin: -1.5em 0 100%;
+}

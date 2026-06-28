@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Addresses by Territory</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./static/base.css">
+</head>
+<body>
+<form action="." method="GET">
+<nav>
+<h1>Addresses by Territory</h1>
+</nav>
+<main>
+	<label>Choose territory:</label>
+		<select name="territory">
+		{% for territory in territories %}
+			<option value="{{territory.name}}">
+				{{territory.name}} —
+				{% if territory.description %}{{territory.description}}, {% endif %}
+				{{territory.city}}
+			</option>
+		{% endfor %}
+		</select>
+	<p>
+		<button type="submit" name="action" value="table">Table</button>
+		<button type="submit" name="action" value="map">Map</button>
+		<button type="submit" name="action" value="download">Download</button>
+	</p>
+</main>
+</form>
+</body>
+</html>

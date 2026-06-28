@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Territory {{territory}}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./static/base.css">
+<link rel="stylesheet" href="./static/leaflet-1.7.1.css">
+<script src="./static/leaflet-1.7.1.js" defer></script>
+<style>
+#split_panel_map {
+	flex-grow: 1;
+	overflow: hidden;
+	display: flex;
+	flex-direction: row;
+	}
+#panel {
+	height: 100%;
+	overflow-y: scroll;
+	max-width: 25%;
+	overflow-x: hidden;
+	}
+#map {
+	height: 100%;
+	flex-grow: 1;
+	}
+#panel > DIV {
+	display: flex;
+	flex-direction: row;
+	padding: 0.25em;
+	border-bottom: thin solid black;
+	white-space: nowrap;
+	overflow-x: hidden;
+	}
+#panel > DIV.selected {
+	background-color: #BFCCF4;
+	}
+#panel > DIV > DIV:nth-child(2) {
+	margin-left: .5em;
+	}
+#panel INPUT[type="checkbox"] {
+	display: block;
+	}
+</style>
+</head>
+<body>
+<form id="split_header_body" action="." method="GET">
+	<nav>
+		<input type="hidden" name="territory" value="{{territory}}">
+		<button type="submit" name="action" value="index">&lt; Участки</button>
+		<h1>Участок {{territory}}</h1>
+		<button type="submit" name="action" value="table">Таблица</button>
+		<button type="submit" name="action" value="download">Скачивать</button>
+		<button type="submit" name="action" value="print">Печать</button>
+	</nav>
+	<div id="split_panel_map">
+		<div id="panel">
+			{% for row in rows %}
+			<div id="r{{loop.index0}}" data-point='{{row['point'][6:-1]}}' data-score='{{row['Score']}}'>
+				<div>
+					<input type="checkbox" name="selected" value="{{row['ROWID']}}"{% if row['ROWID'] in selected %} checked{%endif%}>
+					<div>{{row['Score']}}</div>
+				</div>
+				<div>
+					<div>{{row|name_link}}{{row['Last Name']}}, {{row['First Name']}}</a></div>
+					<div>{{row|addr_link}}{{row['House Number']}} {{row['Street']}}</a></div>
+					<div>{{row['City']}}, {{row['State']}} {{row['ZIP']}}</div>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+		<div id="map">
+		</div>
+	</div>
+</form>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+	var territory_map = L.map('map');
+
+	L.tileLayer("https://territory.nuhub.net/pykarta/tiles/osm-default/{z}/{x}/{y}.png", {
+		maxZoom: 19,
+		attribution: 'Map data &copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+		}).addTo(territory_map);
+
+	var border_polygon = L.polygon({{border|safe}}, {
+		color: "blue",
+		fill: false
+		}).addTo(territory_map);
+
+	territory_map.fitBounds(border_polygon.getBounds());
+
+	L.control.scale().addTo(territory_map);
+
+	var selected_marker = null;
+	var selected_div = null;
+	function select_address(div, marker) {
+		if(selected_div !== null)
+			selected_div.className = null;
+		div.className = "selected";
+		selected_div = div;
+
+		if(selected_marker === null) {
+			selected_marker = L.circleMarker(marker.getLatLng(), {
+				stroke: true,
+				color: "black",
+				fill: false,
+				radius: 10 
+				}).addTo(territory_map);
+			} else {
+				selected_marker.setLatLng(marker.getLatLng());
+			}
+		}
+	function marker_clicked(div, marker) {
+		console.log(div, marker);
+		div.scrollIntoView({block: "center"});
+		select_address(div, marker);
+	}
+	function div_clicked(div, marker) {
+		console.log(div, marker);
+		territory_map.flyTo(marker.getLatLng());
+		select_address(div, marker);
+	}
+
+	function reverseForEach(items, func) {
+		for(var index=items.length-1; index >= 0; index--) {
+			func(items[index]);
+		}
+	}
+
+	var renderer = L.canvas({ padding: 0.5 });	
+	reverseForEach(document.getElementById("panel").children, function(address) {
+		var point = address.dataset.point.split(" ").map(function (n) { return parseFloat(n) });
+		var score = parseFloat(address.dataset.score);
+		var marker = L.circleMarker([point[1], point[0]], {
+			renderer: renderer,
+			stroke: false,
+			fillColor: score >= 4.0 ? "green" : "red",
+			fillOpacity: 1.0,
+			radius: 5
+			});
+		marker.on("click", function() { marker_clicked(address, marker) });
+		marker.addTo(territory_map);
+		address.addEventListener("click", function() { div_clicked(address, marker); });
+	});
+
+});
+</script>
+
+</body>
+</html>

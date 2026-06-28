@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Addresses by Territory</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./static/base.css">
+</head>
+<body>
+<table>
+<tr>
+	{% for key in keys[1:] %}
+	<th><div class="vertical-text"><div class="vertical-text__inner">{{ key }}</div></div></th>
+	{% endfor %}
+</tr>
+{% for row in rows %}
+<tr>
+	{% for key in keys[1:] %}
+	<td>{{ row[key] }}</td>
+	{% endfor %}
+</tr>
+{% endfor %}
+</table>
+<script>window.print()</script>
+</body>
+</html>
