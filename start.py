@@ -28,7 +28,10 @@ parser.add_argument("--listen-addr", default="127.0.0.1", help="IP address of HT
 parser.add_argument("--listen-port", type=int, default=5000, help="TCP port of HTTP server")
 options = parser.parse_args()
 
-from app import app
+if options.debug:
+	from app import app
+else:
+	from app.production import app
 
 logging.basicConfig(
 	level=logging.DEBUG if options.debug else logging.INFO,
