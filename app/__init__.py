@@ -1,16 +1,16 @@
+import csv
+from io import StringIO
 import os
-from urllib.parse import parse_qs, urlencode
+import json
 import sqlite3
 import threading
-import csv
-import json
-from io import StringIO
+from urllib.parse import parse_qs, urlencode
 
 import jinja2
 from markupsafe import Markup
 from werkzeug.middleware.shared_data import SharedDataMiddleware
 
-class Territory(object):
+class Territory:
 	def __init__(self, row):
 		self.name = row["name"]
 		self.city = row["city"]
@@ -40,7 +40,7 @@ class SearchApp:
 		""".format(columns=",".join(map(lambda i: 'addresses."%s" as "%s"' % (i,i), result_keys)))
 
 	def __init__(self):
-		self.DB_FILENAME = os.path.join(os.path.dirname(__file__), "../instance/search.db")
+		self.DB_FILENAME = os.path.join(os.path.dirname(__file__), "../instance/territory-addresses.db")
 		self.thread_data = threading.local()
 		templates = os.path.join(os.path.dirname(__file__), "templates")
 		self.jinja_env = jinja2.Environment(loader=jinja2.FileSystemLoader(templates), autoescape=True)
@@ -88,7 +88,7 @@ class SearchApp:
 			cursor = conn.cursor()
 			self.thread_data.cursor = cursor
 
-		q = parse_qs(environ['QUERY_STRING'])
+		q = parse_qs(environ["QUERY_STRING"])
 		#print("q=%s" % str(q), file=stderr)
 		territory = q.get("territory",[None])[0]
 		action = q.get("action",[None])[0]
@@ -103,13 +103,13 @@ class SearchApp:
 			for row in cursor:
 				territories.append(Territory(row))
 			text = self.render_template("index.html", territories=territories)
-			start_response("200 OK", [ ('Content-Type', 'text/html') ])
+			start_response("200 OK", [ ("Content-Type", "text/html") ])
 			return [text.encode("utf-8")]
 
 		if action == "map":
 			cursor.execute("SELECT AsGeoJSON(border) as border FROM territories WHERE name = ?", (territory,))
 			row = cursor.fetchone()
-			border = list(map(lambda p: [p[1], p[0]], json.loads(row['border'])['coordinates'][0]))
+			border = list(map(lambda p: [p[1], p[0]], json.loads(row["border"])["coordinates"][0]))
 
 		else:
 			border = None
@@ -145,7 +145,7 @@ class SearchApp:
 				("Content-Type", "text/csv"),
 				("Content-Disposition", 'attachment; filename="territory-%s.csv"' % territory)
 				])
-			return [out_buffer.getvalue().encode('utf-8')]
+			return [out_buffer.getvalue().encode("utf-8")]
 
 		if action in ("table", "map", "print"):
 			text = self.render_template("%s.html" % action,
